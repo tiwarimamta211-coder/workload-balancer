@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workload Balancer Pro | IncomeAIHub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07070d;
+  --bg2:#0d0f1a;
+  --panel:#0f1220;
+  --panel2:#131728;
+  --border:#232a45;
+  --cyan:#00fff2;
+  --cyan-dim:#00b3ab;
+  --purple:#a855f7;
+  --purple-dim:#7c3aed;
+  --green:#39ff14;
+  --yellow:#ffd60a;
+  --red:#ff2d55;
+  --text:#e6f1ff;
+  --text-dim:#8a93b8;
+  --font-h:'Orbitron',sans-serif;
+  --font-b:'Rajdhani',sans-serif;
+  --font-m:'Share Tech Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font-b);
+  font-size:16px;
+  line-height:1.5;
+  min-height:100vh;
+  position:relative;
+  overflow-x:hidden;
+}
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(0,255,242,0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,242,0.035) 1px, transparent 1px);
+  background-size:38px 38px;
+  pointer-events:none;
+  z-index:0;
+}
+body::after{
+  content:'';
+  position:fixed;inset:0;
+  background:repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0px, transparent 1px, transparent 2px, rgba(255,255,255,0.015) 3px);
+  pointer-events:none;
+  z-index:1;
+  animation:scan 8s linear infinite;
+}
+@keyframes scan{0%{background-position-y:0}100%{background-position-y:100px}}
+.wrap{position:relative;z-index:2;max-width:1200px;margin:0 auto;padding:18px;}
+
+/* HEADER */
+header{
+  text-align:center;
+  padding:28px 14px 20px;
+  border-bottom:1px solid var(--border);
+  margin-bottom:20px;
+}
+header h1{
+  font-family:var(--font-h);
+  font-size:clamp(24px,5vw,42px);
+  font-weight:900;
+  background:linear-gradient(90deg,var(--cyan),var(--purple));
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  letter-spacing:2px;
+  text-shadow:0 0 30px rgba(0,255,242,0.25);
+}
+header p{
+  color:var(--text-dim);
+  font-size:15px;
+  margin-top:8px;
+  letter-spacing:1px;
+}
+.brand-tag{
+  display:inline-block;margin-top:10px;
+  font-family:var(--font-m);
+  font-size:11px;color:var(--cyan-dim);
+  border:1px solid var(--border);
+  padding:4px 12px;border-radius:20px;
+  background:rgba(0,255,242,0.04);
+}
+
+/* AD SLOT */
+.ad-slot{
+  border:1px dashed var(--border);
+  background:var(--panel);
+  border-radius:10px;
+  text-align:center;
+  padding:14px;
+  margin:18px 0;
+  color:var(--text-dim);
+  font-family:var(--font-m);
+  font-size:12px;
+}
+
+/* TABS */
+.tabs{
+  display:flex;flex-wrap:wrap;gap:8px;
+  margin-bottom:20px;
+  border-bottom:1px solid var(--border);
+  padding-bottom:12px;
+}
+.tab-btn{
+  font-family:var(--font-h);
+  font-size:12px;
+  letter-spacing:1px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  color:var(--text-dim);
+  padding:10px 16px;
+  border-radius:8px;
+  cursor:pointer;
+  transition:.2s;
+}
+.tab-btn:hover{border-color:var(--cyan-dim);color:var(--cyan);}
+.tab-btn.active{
+  background:linear-gradient(90deg,rgba(0,255,242,0.15),rgba(168,85,247,0.15));
+  border-color:var(--cyan);
+  color:var(--cyan);
+  box-shadow:0 0 15px rgba(0,255,242,0.15);
+}
+.tab-content{display:none;animation:fadeIn .3s ease;}
+.tab-content.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+/* CARDS */
+.panel{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:20px;
+  margin-bottom:18px;
+}
+.panel h2{
+  font-family:var(--font-h);
+  font-size:16px;
+  color:var(--cyan);
+  letter-spacing:1px;
+  margin-bottom:16px;
+  display:flex;align-items:center;gap:8px;
+}
+.summary-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:14px;
+  margin-bottom:18px;
+}
+.stat-card{
+  background:var(--panel2);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:16px;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+.stat-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--cyan),var(--purple));
+}
+.stat-card .num{
+  font-family:var(--font-m);
+  font-size:28px;
+  color:var(--cyan);
+  font-weight:700;
+}
+.stat-card.warn .num{color:var(--yellow);}
+.stat-card.danger .num{color:var(--red);}
+.stat-card .lbl{
+  font-size:12px;color:var(--text-dim);
+  letter-spacing:1px;text-transform:uppercase;
+  margin-top:6px;
+}
+
+/* FORMS */
+.form-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:12px;
+  margin-bottom:14px;
+}
+label{
+  font-size:13px;color:var(--text-dim);
+  display:block;margin-bottom:5px;letter-spacing:.5px;
+}
+input,select,textarea{
+  width:100%;
+  background:var(--bg2);
+  border:1px solid var(--border);
+  color:var(--text);
+  padding:10px 12px;
+  border-radius:8px;
+  font-family:var(--font-b);
+  font-size:15px;
+  transition:.2s;
+}
+input:focus,select:focus,textarea:focus{
+  outline:none;border-color:var(--cyan);
+  box-shadow:0 0 0 3px rgba(0,255,242,0.1);
+}
+.btn{
+  font-family:var(--font-h);
+  font-size:12px;letter-spacing:1px;
+  padding:11px 22px;
+  border-radius:8px;
+  border:none;
+  cursor:pointer;
+  background:linear-gradient(90deg,var(--cyan),var(--cyan-dim));
+  color:#00201e;
+  font-weight:700;
+  transition:.2s;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 4px 18px rgba(0,255,242,0.3);}
+.btn.purple{background:linear-gradient(90deg,var(--purple),var(--purple-dim));color:#fff;}
+.btn.purple:hover{box-shadow:0 4px 18px rgba(168,85,247,0.35);}
+.btn.ghost{background:transparent;border:1px solid var(--border);color:var(--text-dim);}
+.btn.ghost:hover{border-color:var(--cyan);color:var(--cyan);}
+.btn.danger{background:linear-gradient(90deg,#ff2d55,#c81d40);color:#fff;}
+.btn.small{padding:6px 12px;font-size:10px;}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;}
+
+/* RESOURCE / TASK CARD */
+.res-card{
+  background:var(--panel2);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:14px 16px;
+  margin-bottom:12px;
+}
+.res-top{
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:8px;
+  margin-bottom:10px;
+}
+.res-name{font-family:var(--font-h);font-size:14px;color:var(--text);}
+.res-role{font-size:12px;color:var(--text-dim);margin-left:6px;}
+.res-meta{font-family:var(--font-m);font-size:12px;color:var(--text-dim);}
+.bar-bg{
+  width:100%;height:14px;background:var(--bg2);
+  border-radius:8px;overflow:hidden;border:1px solid var(--border);
+  position:relative;
+}
+.bar-fill{
+  height:100%;border-radius:8px;
+  transition:width .4s ease;
+  background:linear-gradient(90deg,var(--green),#1fdc78);
+}
+.bar-fill.warn{background:linear-gradient(90deg,var(--yellow),#ff9f0a);}
+.bar-fill.danger{background:linear-gradient(90deg,var(--red),#c81d40);}
+.bar-label{
+  font-family:var(--font-m);font-size:11px;color:var(--text-dim);
+  margin-top:5px;display:flex;justify-content:space-between;
+}
+.tag{
+  display:inline-block;padding:2px 9px;border-radius:12px;
+  font-size:11px;font-family:var(--font-m);
+  border:1px solid var(--border);
+}
+.tag.high{color:var(--red);border-color:var(--red);}
+.tag.medium{color:var(--yellow);border-color:var(--yellow);}
+.tag.low{color:var(--green);border-color:var(--green);}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;min-width:680px;}
+th,td{
+  padding:10px 12px;text-align:left;
+  border-bottom:1px solid var(--border);
+  font-size:14px;
+}
+th{
+  font-family:var(--font-h);font-size:11px;
+  color:var(--cyan);letter-spacing:1px;text-transform:uppercase;
+}
+tr:hover td{background:rgba(0,255,242,0.03);}
+.filter-row{
+  display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;
+}
+.filter-row select,.filter-row input{width:auto;min-width:150px;}
+
+/* HINDI GUIDE */
+.guide{
+  background:var(--panel);
+  border:1px solid var(--cyan-dim);
+  border-radius:12px;
+  padding:20px;
+  margin:22px 0;
+}
+.guide h2{
+  font-family:var(--font-h);font-size:16px;color:var(--purple);
+  margin-bottom:12px;
+}
+.guide ol,.guide ul{margin-left:20px;color:var(--text);}
+.guide li{margin-bottom:8px;font-size:15px;}
+.guide .note{
+  margin-top:12px;padding:10px 14px;
+  background:rgba(255,214,10,0.08);
+  border-left:3px solid var(--yellow);
+  border-radius:6px;font-size:14px;color:#ffe680;
+}
+
+footer{
+  text-align:center;padding:20px;color:var(--text-dim);
+  font-size:12px;font-family:var(--font-m);
+  border-top:1px solid var(--border);margin-top:20px;
+}
+.empty-state{
+  text-align:center;padding:30px;color:var(--text-dim);
+  font-size:14px;
+}
+.badge-unassigned{color:var(--text-dim);font-style:italic;}
+
+@media(max-width:640px){
+  .res-top{flex-direction:column;align-items:flex-start;}
+  th,td{font-size:12px;padding:8px 6px;}
+  .stat-card .num{font-size:22px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>⚖ WORKLOAD BALANCER PRO</h1>
+    <p>Apne clients aur team ka workload smartly balance karein — kaam kabhi over-load na ho</p>
+    <span class="brand-tag">INCOMEAIHUB • FREELANCER TOOLS SUITE</span>
+  </header>
+
+  <div class="ad-slot" id="ad-top">
+    <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="1111111111" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    Advertisement
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="dashboard">📊 Dashboard</button>
+    <button class="tab-btn" data-tab="resources">👤 Resources</button>
+    <button class="tab-btn" data-tab="tasks">🗂 Tasks</button>
+    <button class="tab-btn" data-tab="balance">⚙ Auto-Balance</button>
+    <button class="tab-btn" data-tab="reports">📄 Reports</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="tab-content active" id="dashboard">
+    <div class="summary-grid" id="summaryGrid"></div>
+    <div class="panel">
+      <h2>Resource Workload Overview</h2>
+      <div id="dashResList"><div class="empty-state">Koi resource nahi mila. "Resources" tab me jaake add karein.</div></div>
+    </div>
+  </div>
+
+  <!-- RESOURCES -->
+  <div class="tab-content" id="resources">
+    <div class="panel">
+      <h2>+ Naya Resource Add Karein</h2>
+      <div class="form-grid">
+        <div>
+          <label>Naam / Name</label>
+          <input type="text" id="resName" placeholder="e.g. Rahul / Self / VA-1">
+        </div>
+        <div>
+          <label>Role</label>
+          <input type="text" id="resRole" placeholder="e.g. Designer, Writer, Self">
+        </div>
+        <div>
+          <label>Weekly Capacity (Hours)</label>
+          <input type="number" id="resCap" placeholder="e.g. 40" min="1">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn" onclick="addResource()">Add Resource</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Sabhi Resources</h2>
+      <div id="resourceList"><div class="empty-state">Abhi koi resource add nahi hua.</div></div>
+    </div>
+  </div>
+
+  <div class="ad-slot" id="ad-mid">
+    <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="2222222222" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    Advertisement
+  </div>
+
+  <!-- TASKS -->
+  <div class="tab-content" id="tasks">
+    <div class="panel">
+      <h2>+ Naya Task Add Karein</h2>
+      <div class="form-grid">
+        <div>
+          <label>Task Name</label>
+          <input type="text" id="taskName" placeholder="e.g. Logo Design - Client A">
+        </div>
+        <div>
+          <label>Client / Project</label>
+          <input type="text" id="taskClient" placeholder="e.g. Client A">
+        </div>
+        <div>
+          <label>Estimated Hours</label>
+          <input type="number" id="taskHours" placeholder="e.g. 6" min="0.5" step="0.5">
+        </div>
+        <div>
+          <label>Priority</label>
+          <select id="taskPriority">
+            <option value="High">High</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </div>
+        <div>
+          <label>Deadline</label>
+          <input type="date" id="taskDeadline">
+        </div>
+        <div>
+          <label>Assign To (optional)</label>
+          <select id="taskAssign"><option value="">-- Unassigned --</option></select>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn purple" onclick="addTask()">Add Task</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Sabhi Tasks</h2>
+      <div class="filter-row">
+        <select id="filterResource" onchange="renderTasks()"><option value="">Sabhi Resources</option></select>
+        <select id="filterPriority" onchange="renderTasks()">
+          <option value="">Sabhi Priority</option>
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+        </select>
+        <input type="text" id="searchTask" placeholder="Search task/client..." oninput="renderTasks()">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Task</th><th>Client</th><th>Hours</th><th>Priority</th><th>Deadline</th><th>Assigned</th><th>Action</th>
+          </tr></thead>
+          <tbody id="taskTableBody"></tbody>
+        </table>
+      </div>
+      <div id="taskEmptyState" class="empty-state" style="display:none;">Koi task nahi mila.</div>
+    </div>
+  </div>
+
+  <!-- AUTO BALANCE -->
+  <div class="tab-content" id="balance">
+    <div class="panel">
+      <h2>⚙ Smart Auto-Balance Engine</h2>
+      <p style="color:var(--text-dim);margin-bottom:16px;font-size:14px;">
+        Yeh engine unassigned tasks ko sabse kam-load wale resource ko assign karega, aur overloaded resources ke low-priority tasks ko free resources me shift karega — taaki sabka workload barabar rahe.
+      </p>
+      <div class="btn-row">
+        <button class="btn" onclick="autoAssignUnassigned()">🔄 Assign Unassigned Tasks</button>
+        <button class="btn purple" onclick="rebalanceOverloaded()">⚖ Rebalance Overloaded Resources</button>
+        <button class="btn ghost" onclick="resetAssignments()">↺ Reset All Assignments</button>
+      </div>
+      <div id="balanceLog" style="margin-top:18px;font-family:var(--font-m);font-size:13px;color:var(--cyan-dim);"></div>
+    </div>
+    <div class="panel">
+      <h2>Live Workload Preview</h2>
+      <div id="balancePreview"></div>
+    </div>
+  </div>
+
+  <!-- REPORTS -->
+  <div class="tab-content" id="reports">
+    <div class="panel">
+      <h2>📄 Summary Report</h2>
+      <div id="reportSummary" style="font-family:var(--font-m);font-size:13px;line-height:1.9;color:var(--text);"></div>
+      <div class="btn-row" style="margin-top:16px;">
+        <button class="btn" onclick="exportJSON()">⬇ Export Data (JSON)</button>
+        <button class="btn ghost" onclick="document.getElementById('importFile').click()">⬆ Import Data</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+        <button class="btn purple" onclick="window.print()">🖨 Print Report</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ad-slot" id="ad-bottom">
+    <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="3333333333" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    Advertisement
+  </div>
+
+  <!-- HINDI USAGE GUIDE -->
+  <div class="guide">
+    <h2>📘 Hindi Usage Guide — Workload Balancer Pro Kaise Use Karein</h2>
+    <ol>
+      <li><b>Resources Add Karein:</b> "Resources" tab me jaake apni team members (ya khud ko "Self" bolkar) add karein, saath me unki weekly capacity (ghanton me) bhi daalein — jaise 40 hours/week.</li>
+      <li><b>Tasks Add Karein:</b> "Tasks" tab me har client/project ka task naam, estimated hours, priority aur deadline daalein. Chahe to turant kisi resource ko assign kar dein, ya "Unassigned" chhod dein.</li>
+      <li><b>Dashboard Dekhein:</b> Dashboard tab har resource ka load bar dikhata hai — <span style="color:var(--green)">Green</span> matlab theek hai, <span style="color:var(--yellow)">Yellow</span> matlab load zyada ho raha hai, <span style="color:var(--red)">Red</span> matlab overload hai.</li>
+      <li><b>Auto-Balance Use Karein:</b> "Auto-Balance" tab me ek click me saare unassigned tasks ko sabse free resource ko assign karwa sakte hain, ya overloaded resources ka kaam automatically halke resources me shift karwa sakte hain.</li>
+      <li><b>Report Nikalein:</b> "Reports" tab me pura summary dekhein, JSON format me data export/import karein, ya seedha print/PDF nikaal lein client ya team ke liye.</li>
+    </ol>
+    <div class="note">💡 Tip: Yeh tool bina kisi backend/server ke aapke browser me hi kaam karta hai — sara data automatically LocalStorage me save hota hai. Browser cache clear karne se data delete ho sakta hai, isliye important data regularly "Export" karke JSON file me backup rakhein.</div>
+  </div>
+
+  <footer>
+    IncomeAIHub © 2026 | Workload Balancer Pro — Client aur team ka kaam, ab hamesha balanced.
+  </footer>
+
+</div>
+
+<script>
+/* ============ STATE ============ */
+let resources = JSON.parse(localStorage.getItem('wb_resources') || '[]');
+let tasks = JSON.parse(localStorage.getItem('wb_tasks') || '[]');
+
+function save(){
+  localStorage.setItem('wb_resources', JSON.stringify(resources));
+  localStorage.setItem('wb_tasks', JSON.stringify(tasks));
+}
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+/* ============ TABS ============ */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+    if(btn.dataset.tab==='dashboard') renderDashboard();
+    if(btn.dataset.tab==='balance') renderBalancePreview();
+    if(btn.dataset.tab==='reports') renderReport();
+  });
+});
+
+/* ============ RESOURCES ============ */
+function addResource(){
+  const name = document.getElementById('resName').value.trim();
+  const role = document.getElementById('resRole').value.trim();
+  const cap = parseFloat(document.getElementById('resCap').value);
+  if(!name || !cap || cap<=0){ alert('Kripya naam aur valid capacity (hours) bharein.'); return; }
+  resources.push({ id: uid(), name, role: role || '—', capacity: cap });
+  document.getElementById('resName').value='';
+  document.getElementById('resRole').value='';
+  document.getElementById('resCap').value='';
+  save();
+  renderAll();
+}
+
+function deleteResource(id){
+  if(!confirm('Yeh resource delete karein? Iske assigned tasks unassigned ho jayenge.')) return;
+  resources = resources.filter(r=>r.id!==id);
+  tasks.forEach(t=>{ if(t.assignedTo===id) t.assignedTo=''; });
+  save();
+  renderAll();
+}
+
+function getLoad(resId){
+  return tasks.filter(t=>t.assignedTo===resId).reduce((s,t)=>s+parseFloat(t.hours||0),0);
+}
+
+function loadClass(pct){
+  if(pct>100) return 'danger';
+  if(pct>=75) return 'warn';
+  return '';
+}
+
+function renderResourceList(){
+  const el = document.getElementById('resourceList');
+  if(resources.length===0){ el.innerHTML = '<div class="empty-state">Abhi koi resource add nahi hua.</div>'; return; }
+  el.innerHTML = resources.map(r=>{
+    const load = getLoad(r.id);
+    const pct = Math.min((load/r.capacity)*100, 999);
+    const cls = loadClass(pct);
+    return `<div class="res-card">
+      <div class="res-top">
+        <div><span class="res-name">${esc(r.name)}</span><span class="res-role">${esc(r.role)}</span></div>
+        <div class="res-meta">${load}h / ${r.capacity}h assigned</div>
+        <button class="btn danger small" onclick="deleteResource('${r.id}')">Delete</button>
+      </div>
+      <div class="bar-bg"><div class="bar-fill ${cls}" style="width:${Math.min(pct,100)}%"></div></div>
+      <div class="bar-label"><span>${pct.toFixed(0)}% loaded</span><span>${pct>100?'⚠ OVERLOADED':pct>=75?'Near capacity':'Healthy'}</span></div>
+    </div>`;
+  }).join('');
+}
+
+/* ============ TASKS ============ */
+function refreshAssignDropdowns(){
+  const opts = '<option value="">-- Unassigned --</option>' + resources.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join('');
+  document.getElementById('taskAssign').innerHTML = opts;
+  document.getElementById('filterResource').innerHTML = '<option value="">Sabhi Resources</option>' + resources.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join('') + '<option value="__unassigned__">Unassigned</option>';
+}
+
+function addTask(){
+  const name = document.getElementById('taskName').value.trim();
+  const client = document.getElementById('taskClient').value.trim();
+  const hours = parseFloat(document.getElementById('taskHours').value);
+  const priority = document.getElementById('taskPriority').value;
+  const deadline = document.getElementById('taskDeadline').value;
+  const assignedTo = document.getElementById('taskAssign').value;
+  if(!name || !hours || hours<=0){ alert('Kripya task naam aur valid hours bharein.'); return; }
+  tasks.push({ id: uid(), name, client: client||'—', hours, priority, deadline, assignedTo });
+  document.getElementById('taskName').value='';
+  document.getElementById('taskClient').value='';
+  document.getElementById('taskHours').value='';
+  document.getElementById('taskDeadline').value='';
+  document.getElementById('taskAssign').value='';
+  save();
+  renderAll();
+}
+
+function deleteTask(id){
+  tasks = tasks.filter(t=>t.id!==id);
+  save();
+  renderAll();
+}
+
+function unassignTask(id){
+  const t = tasks.find(x=>x.id===id);
+  if(t){ t.assignedTo=''; save(); renderAll(); }
+}
+
+function reassignTask(id, resId){
+  const t = tasks.find(x=>x.id===id);
+  if(t){ t.assignedTo = resId; save(); renderAll(); }
+}
+
+function renderTasks(){
+  const fr = document.getElementById('filterResource').value;
+  const fp = document.getElementById('filterPriority').value;
+  const sq = document.getElementById('searchTask').value.toLowerCase();
+  let list = tasks.filter(t=>{
+    if(fr==='__unassigned__' && t.assignedTo) return false;
+    if(fr && fr!=='__unassigned__' && t.assignedTo!==fr) return false;
+    if(fp && t.priority!==fp) return false;
+    if(sq && !(t.name.toLowerCase().includes(sq) || t.client.toLowerCase().includes(sq))) return false;
+    return true;
+  });
+  const tbody = document.getElementById('taskTableBody');
+  const emptyState = document.getElementById('taskEmptyState');
+  if(list.length===0){ tbody.innerHTML=''; emptyState.style.display='block'; return; }
+  emptyState.style.display='none';
+  tbody.innerHTML = list.map(t=>{
+    const res = resources.find(r=>r.id===t.assignedTo);
+    const resOptions = '<option value="">Unassigned</option>' + resources.map(r=>`<option value="${r.id}" ${r.id===t.assignedTo?'selected':''}>${esc(r.name)}</option>`).join('');
+    return `<tr>
+      <td>${esc(t.name)}</td>
+      <td>${esc(t.client)}</td>
+      <td>${t.hours}h</td>
+      <td><span class="tag ${t.priority.toLowerCase()}">${t.priority}</span></td>
+      <td>${t.deadline || '—'}</td>
+      <td><select onchange="reassignTask('${t.id}', this.value)" style="min-width:130px;padding:4px 6px;font-size:12px;">${resOptions}</select></td>
+      <td><button class="btn danger small" onclick="deleteTask('${t.id}')">Del</button></td>
+    </tr>`;
+  }).join('');
+}
+
+/* ============ DASHBOARD ============ */
+function renderDashboard(){
+  const totalTasks = tasks.length;
+  const totalHours = tasks.reduce((s,t)=>s+parseFloat(t.hours||0),0);
+  const overloaded = resources.filter(r=>getLoad(r.id) > r.capacity).length;
+  const unassigned = tasks.filter(t=>!t.assignedTo).length;
+
+  document.getElementById('summaryGrid').innerHTML = `
+    <div class="stat-card"><div class="num">${resources.length}</div><div class="lbl">Total Resources</div></div>
+    <div class="stat-card"><div class="num">${totalTasks}</div><div class="lbl">Total Tasks</div></div>
+    <div class="stat-card"><div class="num">${totalHours}h</div><div class="lbl">Total Hours</div></div>
+    <div class="stat-card ${unassigned>0?'warn':''}"><div class="num">${unassigned}</div><div class="lbl">Unassigned Tasks</div></div>
+    <div class="stat-card ${overloaded>0?'danger':''}"><div class="num">${overloaded}</div><div class="lbl">Overloaded Resources</div></div>
+  `;
+
+  const el = document.getElementById('dashResList');
+  if(resources.length===0){ el.innerHTML = '<div class="empty-state">Koi resource nahi mila. "Resources" tab me jaake add karein.</div>'; return; }
+  el.innerHTML = resources.map(r=>{
+    const load = getLoad(r.id);
+    const pct = Math.min((load/r.capacity)*100, 999);
+    const cls = loadClass(pct);
+    return `<div class="res-card">
+      <div class="res-top">
+        <div><span class="res-name">${esc(r.name)}</span><span class="res-role">${esc(r.role)}</span></div>
+        <div class="res-meta">${load}h / ${r.capacity}h</div>
+      </div>
+      <div class="bar-bg"><div class="bar-fill ${cls}" style="width:${Math.min(pct,100)}%"></div></div>
+      <div class="bar-label"><span>${pct.toFixed(0)}% loaded</span><span>${pct>100?'⚠ OVERLOADED':pct>=75?'Near capacity':'Healthy'}</span></div>
+    </div>`;
+  }).join('');
+}
+
+/* ============ AUTO-BALANCE ENGINE ============ */
+function autoAssignUnassigned(){
+  if(resources.length===0){ logBalance('⚠ Pehle resources add karein.'); return; }
+  let unassigned = tasks.filter(t=>!t.assignedTo)
+    .sort((a,b)=> priorityWeight(b.priority)-priorityWeight(a.priority) || b.hours-a.hours);
+  if(unassigned.length===0){ logBalance('✓ Koi unassigned task nahi hai.'); return; }
+
+  let log = [];
+  unassigned.forEach(t=>{
+    const target = resources.map(r=>({r, pct:(getLoad(r.id)/r.capacity)}))
+      .sort((a,b)=>a.pct-b.pct)[0].r;
+    t.assignedTo = target.id;
+    log.push(`→ "${t.name}" (${t.hours}h) assigned to ${target.name}`);
+  });
+  save();
+  renderAll();
+  logBalance(log.join('<br>'));
+}
+
+function rebalanceOverloaded(){
+  if(resources.length<2){ logBalance('⚠ Rebalance ke liye kam se kam 2 resources chahiye.'); return; }
+  let log = [];
+  let changed = true, iterations=0;
+  while(changed && iterations<50){
+    changed=false; iterations++;
+    const loads = resources.map(r=>({r, load:getLoad(r.id), pct:getLoad(r.id)/r.capacity}));
+    const over = loads.filter(x=>x.pct>1).sort((a,b)=>b.pct-a.pct)[0];
+    const under = loads.filter(x=>x.pct<=1).sort((a,b)=>a.pct-b.pct)[0];
+    if(!over || !under) break;
+    const moveTask = tasks.filter(t=>t.assignedTo===over.r.id)
+      .sort((a,b)=> priorityWeight(a.priority)-priorityWeight(b.priority) || a.hours-b.hours)[0];
+    if(!moveTask) break;
+    const newLoadUnder = (getLoad(under.r.id)+moveTask.hours)/under.r.capacity;
+    if(newLoadUnder > 1.15) break;
+    moveTask.assignedTo = under.r.id;
+    log.push(`⚖ "${moveTask.name}" moved: ${over.r.name} → ${under.r.name}`);
+    changed=true;
+  }
+  save();
+  renderAll();
+  logBalance(log.length ? log.join('<br>') : '✓ Sab resources already balanced hain — koi change nahi hua.');
+}
+
+function resetAssignments(){
+  if(!confirm('Sabhi tasks ko unassigned kar dein?')) return;
+  tasks.forEach(t=>t.assignedTo='');
+  save();
+  renderAll();
+  logBalance('↺ Sabhi assignments reset ho gaye.');
+}
+
+function priorityWeight(p){ return p==='High'?3:p==='Medium'?2:1; }
+
+function logBalance(html){
+  document.getElementById('balanceLog').innerHTML = html;
+}
+
+function renderBalancePreview(){
+  const el = document.getElementById('balancePreview');
+  if(resources.length===0){ el.innerHTML='<div class="empty-state">Koi resource nahi mila.</div>'; return; }
+  el.innerHTML = resources.map(r=>{
+    const load = getLoad(r.id);
+    const pct = Math.min((load/r.capacity)*100,999);
+    const cls = loadClass(pct);
+    return `<div class="res-card">
+      <div class="res-top">
+        <div><span class="res-name">${esc(r.name)}</span></div>
+        <div class="res-meta">${load}h / ${r.capacity}h</div>
+      </div>
+      <div class="bar-bg"><div class="bar-fill ${cls}" style="width:${Math.min(pct,100)}%"></div></div>
+    </div>`;
+  }).join('');
+}
+
+/* ============ REPORTS ============ */
+function renderReport(){
+  const totalHours = tasks.reduce((s,t)=>s+parseFloat(t.hours||0),0);
+  const overloaded = resources.filter(r=>getLoad(r.id) > r.capacity);
+  let lines = [];
+  lines.push(`Report Generated: ${new Date().toLocaleString('en-IN')}`);
+  lines.push(`Total Resources: ${resources.length}`);
+  lines.push(`Total Tasks: ${tasks.length}`);
+  lines.push(`Total Hours Assigned: ${totalHours}h`);
+  lines.push(`Unassigned Tasks: ${tasks.filter(t=>!t.assignedTo).length}`);
+  lines.push(`Overloaded Resources: ${overloaded.length}${overloaded.length?' ('+overloaded.map(r=>r.name).join(', ')+')':''}`);
+  lines.push('---');
+  resources.forEach(r=>{
+    const load = getLoad(r.id);
+    const pct = ((load/r.capacity)*100).toFixed(0);
+    lines.push(`${r.name} [${r.role}]: ${load}h / ${r.capacity}h (${pct}%)`);
+  });
+  document.getElementById('reportSummary').innerHTML = lines.map(l=>esc(l)).join('<br>');
+}
+
+/* ============ EXPORT / IMPORT ============ */
+function exportJSON(){
+  const data = { resources, tasks, exportedAt: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'workload-balancer-data.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importJSON(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev)=>{
+    try{
+      const data = JSON.parse(ev.target.result);
+      if(data.resources && data.tasks){
+        resources = data.resources; tasks = data.tasks;
+        save(); renderAll();
+        alert('✓ Data successfully import ho gaya!');
+      } else { alert('⚠ Invalid file format.'); }
+    }catch(err){ alert('⚠ File padhne me error: '+err.message); }
+  };
+  reader.readAsText(file);
+}
+
+/* ============ HELPERS ============ */
+function esc(str){
+  return String(str).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderAll(){
+  refreshAssignDropdowns();
+  renderResourceList();
+  renderTasks();
+  renderDashboard();
+  renderBalancePreview();
+  renderReport();
+}
+
+renderAll();
+</script>
+</body>
+</html>
